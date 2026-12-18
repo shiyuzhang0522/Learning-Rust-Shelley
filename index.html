@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rust 自习室 · 零基础入门</title>
+<style>:root{
+ --bg:#fffefa;--side:#f8f8f4;--paper:#fff;--ink:#212c35;--muted:#62707a;--line:#e7e6df;--grid:#d9d9ce;--shadow:#efede7;--orange:#ea612c;--rust:#b44114;--peach:#ffecdf;--teal:#107868;--mint:#ebf7f1;--error:#b93030;--bad:#fff0ec;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+ --bar:70px;--rail:252px;color-scheme:light;
+}
+.night{--bg:#182129;--side:#141d24;--paper:#202c36;--ink:#f6f3ec;--muted:#b3bfc8;--line:#36434d;--orange:#ff915d;--rust:#ff9b70;--peach:#492e25;--teal:#7cd7bf;--mint:#1a3936;--error:#ff9b8d;--bad:#4f2929;--grid:#435461;--shadow:#12171c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 var(--sans);overflow-wrap:anywhere}
+.defs{position:absolute;width:0;height:0}
+.i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
+a{color:var(--rust);text-decoration:none}
+button,input{font:inherit;color:inherit}
+button,summary,a,label,input[type=checkbox]{cursor:pointer}
+button{padding:0;border:0;background:none}
+button,.brand,.tools,.tools a,nav,nav a,.lessonLink,.top,.progressTitle,.meta,h2,.choices,.file,.resultTitle,.row,.pager,.primary,.mark,.blank,.trace,.cmd,.entry,.ref,.inputfile{display:flex;align-items:center;gap:8px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+pre,code{font-family:var(--mono);font-variant-ligatures:none}
+code{background:var(--side);border:1px solid var(--line);border-radius:5px;font-size:.9em;padding:2px 5px;color:var(--ink);white-space:pre-wrap}
+pre{margin:0;white-space:pre-wrap;line-height:1.75;font-size:15px}
+small,.small{font-size:13px;color:var(--muted);font-weight:400}
+p{margin:8px 0 14px}
+h1,h2,h3{margin:0;line-height:1.42;letter-spacing:-.03em}
+h1{font-size:clamp(31px,3vw,41px);font-weight:780}
+h2{font-size:22px;gap:11px;margin:0 0 13px}
+h2 .i{color:var(--orange);stroke-width:2.1}
+h2 small{margin-left:auto;letter-spacing:0}
+h3{font-size:17px}
+.wrap{max-width:1500px;margin:auto}
+header{background:var(--paper);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line);height:var(--bar)}
+.top{height:100%;padding-right:3%}
+.brand{width:var(--rail);font-size:21px;font-weight:760;color:var(--ink);letter-spacing:-.6px;gap:9px;padding-left:28px}
+.brand svg{width:45px}
+nav{gap:36px;margin-left:clamp(14px,4vw,70px);height:100%}
+nav a,.tools a{color:var(--muted);height:100%;font-size:15px;font-weight:550;position:relative}
+nav a.active,nav a:hover,.tools a:hover,.text:hover,.pager>a:not(.primary):hover{color:var(--rust)}
+nav .active:after{content:"";height:3px;background:var(--orange);border-radius:5px;position:absolute;bottom:0;left:0;right:0}
+.tools{margin-left:auto;gap:25px}
+.tools a{font-size:14px}
+.icon{justify-content:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%}
+.icon:hover,.lessonLink:hover,.secondary:hover{background:var(--shadow)}
+.layout{display:grid;grid-template-columns:var(--rail) minmax(0,1fr)}
+aside{background:var(--side);border-right:1px solid var(--line);position:sticky;top:var(--bar);height:calc(100dvh - var(--bar));overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#sidebar{padding:28px 17px}
+#sidebar>.small{margin:22px 10px}
+.progressTitle{justify-content:space-between;padding:0 10px;font-size:14px}
+.progressTitle span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+progress{appearance:none;border:none;display:block;width:calc(100% - 20px);height:6px;margin:10px 10px 30px;border-radius:8px;background:var(--line);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--orange)}
+progress::-moz-progress-bar{background:var(--orange)}
+.stage{color:var(--muted);font-size:12px;letter-spacing:.08em;font-weight:600;margin:22px 10px 7px}
+.lessonLink{padding:7px 11px;gap:13px;color:var(--ink);font-size:14px;margin-bottom:2px;border-radius:8px;min-height:41px}
+.num{font:13px var(--mono);color:var(--muted)}
+.lessonLink.selected{background:var(--peach);color:var(--rust);font-weight:650}
+.selected .num{color:inherit;font-weight:700}
+.lessonLink .i{margin-left:auto;color:var(--teal)}
+.menu,#veil{display:none}
+main{width:min(88%,930px);margin:0 auto;padding:54px 0 80px;min-width:0}
+main.course{padding-top:24px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:181px;padding:5px 0 18px;border-bottom:1px solid var(--line)}
+.art{width:28%;max-width:254px;flex:none}
+.meta{font-size:13px;color:var(--muted);margin-bottom:9px;gap:6px}
+.meta b{color:var(--rust);font-weight:650;letter-spacing:.04em}
+.meta b:after{content:"";border-right:1px solid var(--grid);margin:0 9px 0 15px}
+.hero p{color:var(--muted);margin:7px 0 0;font-size:16px}
+section{margin:42px 0;scroll-margin-top:calc(var(--bar) + 20px)}
+section.first{margin-top:28px;margin-bottom:34px}
+.first h2{margin-bottom:9px}
+.first>p{margin:0 0 19px}
+.choices{gap:9px;flex-wrap:wrap;margin:0 0 12px}
+.choices button,.secondary{font-size:14px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 16px;font-weight:550;min-height:36px}
+.choices button:hover,.choices [aria-pressed=true]{background:var(--peach);color:var(--rust);border-color:var(--orange)}
+.choices [aria-pressed=true]{font-weight:650}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);box-shadow:0 3px 11px #20323b08;border-radius:14px;overflow:hidden}
+.workspace.wide{grid-template-columns:100%}
+.editor{background:#202a36;color:#f3f4f7;min-width:0;border-radius:12px;overflow:hidden}
+.workspace .editor{border-radius:0}
+.file,.resultTitle{height:46px;padding:0 19px;font-size:13px;font-weight:550}
+.file{color:#d0dae5;background:#293542;font:13px var(--mono)}
+.file>.i{color:#f69864}
+.copy,.text{font:13px var(--sans);gap:5px;margin-left:auto;color:inherit;padding:7px 1px}
+.copy:hover{color:#fc9868}
+.editor pre{padding:20px 15px 24px 0;counter-reset:line;overflow:auto;white-space:pre;line-height:1.9;tab-size:4}
+.line:before{counter-increment:line;content:counter(line);min-width:37px;text-align:right;display:inline-block;margin-right:20px;color:#8796a9;font:13px var(--mono);user-select:none}
+.editor b{font-weight:400}
+.kw{color:#efa0c6}.func{color:#89ceff}.str{color:#bde6a0}.number{color:#fbc781}.type{color:#fee39e}.comment{color:#a3b4c6}
+.result{background:var(--paper);border:1px solid var(--line);border-left:none;border-radius:0 14px 14px 0;min-height:203px;display:flex;flex-direction:column}
+.wide .result{border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;min-height:155px}
+.resultTitle{border-bottom:1px solid var(--line);font-size:14px}
+.resultTitle small{margin-left:auto;font-size:12px}
+.resultTitle .i{color:var(--teal)}
+#out{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:10px}
+#out pre{width:100%;color:var(--teal);font-size:16px}
+#out .text{margin:0 0 0 auto;color:var(--muted)}
+.primary{display:inline-flex;justify-content:center;color:#fff;background:#d94e17;font-size:15px;font-weight:600;padding:10px 21px;line-height:1.65;border-radius:9px;box-shadow:0 2px 3px #932e0017}
+.primary:hover{background:#bc3f0d}
+.primary .i{width:16px}
+#out .i{fill:currentColor}
+.why,.tip{display:flex;align-items:flex-start;gap:12px;border-radius:10px;background:var(--mint);padding:16px 19px;margin-top:15px;font-size:15px}
+.why .i,.tip .i{margin-top:4px;width:1.3em;height:1.3em;color:var(--teal)}
+.trace{margin:15px 0;flex-wrap:wrap;gap:12px;font-size:15px}
+.cell{background:var(--side);border:1px solid var(--line);padding:4px 12px;border-radius:8px;font-family:var(--mono)}
+.cell.focus,.tip{background:var(--peach)}
+.cell.focus,.tip .i,.tip strong{color:var(--rust)}
+.notes{margin:18px 0 24px}
+.note{display:flex;gap:13px;margin:0 0 21px}
+.note>span{background:var(--mint);color:var(--teal);width:26px;height:26px;line-height:26px;text-align:center;font-size:14px;font-weight:650;border-radius:8px;flex:none}
+.note p{margin:5px 0 0}
+.question,.paper{border:1px solid var(--line);background:var(--paper);border-radius:13px;margin:14px 0;padding:22px 25px}
+.question h3{margin-bottom:14px}
+.option{border-radius:9px;border:1px solid var(--line);text-align:left;padding:8px 13px;margin:8px 0;width:100%;font-size:15px;gap:15px}
+.option span{color:var(--muted);font-family:var(--mono)}
+.option:hover{border-color:var(--muted)}
+.option.right{background:var(--mint);border-color:var(--teal)}
+.option.wrong{background:var(--bad);border-color:var(--error)}
+.feedback,.mark{color:var(--teal);font-size:15px}
+.feedback:not(:empty){margin-top:12px}
+.error{color:var(--error)!important}
+.blank,.cmd,.inputfile{flex-wrap:wrap;background:var(--side);border-radius:9px;padding:12px 16px;margin:14px 0}
+.blank{justify-content:space-between}
+.blank code{border:0}
+input:not([type=checkbox]){border:1px solid var(--grid);border-radius:7px;padding:6px 10px;background:var(--paper);width:115px;max-width:100%}
+input[type=checkbox]{accent-color:var(--teal);width:18px;height:18px}
+.row,.pager{justify-content:space-between}
+.row .text{flex:none}
+details{border-top:1px solid var(--line);padding:12px 0;font-size:15px}
+summary{color:var(--rust);font-weight:550}
+details[open] summary{margin-bottom:12px}
+details p{margin-top:10px}
+.cmd{flex-wrap:nowrap}
+.cmd pre{min-width:0;font-size:14px}
+.cmd .copy{flex:none}
+.mark{padding-top:14px}
+.pager{border-top:1px solid var(--line);padding-top:26px;font-size:15px}
+.pager a:first-child{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.entry,.ref{border-bottom:1px solid var(--line);padding:17px 0;gap:25px}
+.entry a{font-size:14px}
+.entry strong{flex:1}
+.ref{align-items:baseline}
+.ref small{flex:none}
+.ref p{margin:5px 0 0;font-size:15px}
+#search{width:100%;margin:24px 0 12px;padding:11px 15px}
+.guide h2{margin-top:30px}
+ol,ul{padding-left:24px}
+li{margin:9px 0}
+@media(max-width:1100px){
+ :root{--rail:219px}
+ main{width:91%}.brand{padding-left:17px}nav{gap:24px}.line:before{min-width:27px;margin-right:13px}
+ #sidebar{padding:22px 11px}.editor pre{font-size:14px}
+}
+@media(max-width:890px){
+ :root{--bar:62px}
+ .top{padding:0 16px}.brand{padding:0;width:auto;font-size:19px}.brand svg{width:37px}
+ .layout{display:block}main{max-width:760px}
+ .menu{display:flex;border:0}
+ aside{display:none;position:fixed;z-index:9;left:0;width:255px}
+ .open aside{display:block}.open #veil{display:block;position:fixed;inset:var(--bar) 0 0;background:#0e1b275e;z-index:8;width:100%}
+ body.open{overflow:hidden}
+ nav{margin-left:auto;gap:18px}nav a{font-size:14px}
+ .tools{gap:12px}.tools a{font-size:0;gap:0}.tools a .i{font-size:18px}
+}
+@media(max-width:680px){
+ :root{--bar:103px}
+ .top{flex-wrap:wrap;gap:0;height:auto;padding:9px 12px 0}
+ .brand{margin-left:6px}
+ nav{order:3;width:100%;height:57px;justify-content:space-evenly;gap:5px}
+ nav a{gap:5px}
+ .tools{gap:15px}
+ main,main.course{padding:22px 0 48px;width:91%}
+ .hero{min-height:0;padding-bottom:19px;position:relative}
+ .hero>div{width:100%}
+ .hero h1{font-size:clamp(24px,5.4vw,31px);padding-right:24%;line-height:1.3}
+ .art{width:23%;position:absolute;right:0;top:3px}
+ .hero p,body{font-size:15px}
+ .meta{font-size:12px}.meta b:after{margin:0 5px 0 9px}
+ h2{font-size:20px}h3{font-size:16px}
+ section.first{margin:22px 0}section{margin:30px 0}
+ .choices{gap:6px}.choices button{font-size:13px;padding:6px 10px}
+ .workspace{grid-template-columns:100%}
+ .result{border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;min-height:140px}
+ #out{padding:15px;gap:8px}
+ .file,.resultTitle{height:40px;padding:0 15px}
+ .editor pre{font-size:13px;padding:13px 12px 16px 0}
+ .primary{padding:9px 14px;font-size:14px}
+ .paper,.question{padding:16px}
+ .entry{display:grid;grid-template-columns:1fr auto;gap:5px}
+ .entry strong{grid-column:1/-1}
+ .cmd,.blank,.tip,.why{padding:12px}
+ .cmd{display:block}.cmd .copy{padding-bottom:0}
+ .pager{flex-wrap:wrap}
+}
+@media(max-width:400px){
+ .art{width:21%;top:10px}
+ .hero h1{font-size:22px;padding-right:19%}
+ .choices button{padding:6px 8px}
+ .brand{font-size:17px}.tools{gap:8px}
+ .entry a,nav a{font-size:13px}
+}
+.point{background:#39505f;box-shadow:inset 3px 0 #ff9664}
+.ownership{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:16px 20px;background:var(--paper);font-size:15px}
+.memory{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.memory div{display:flex;align-items:center;gap:10px;justify-content:center;padding:10px 2px;border-radius:9px}
+.memory b{font:600 18px var(--mono)}
+.live{color:var(--teal);background:var(--mint)}
+.gone{color:var(--muted);background:var(--side);border:1px dashed var(--grid)}
+.ownership button{flex:none}
+@media(max-width:520px){.ownership .row{flex-wrap:wrap}.memory div{gap:4px;font-size:13px}.ownership{padding:13px}.memory{gap:6px}}
+</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <g id="crab" stroke="#432e2a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M31 40Q17 37 16 24M85 40Q100 37 100 24M37 43Q18 41 13 53M42 48Q26 48 23 60M79 43Q98 41 103 53M74 48Q90 48 93 60" fill="none" stroke-width="6"/>
+   <path d="M31 40Q17 37 16 24M85 40Q100 37 100 24M37 43Q18 41 13 53M42 48Q26 48 23 60M79 43Q98 41 103 53M74 48Q90 48 93 60" fill="none" stroke="#fa6737" stroke-width="2.9"/>
+   <path d="M10 3C-4 11 3 33 19 28Q32 24 25 10L16 17Z M106 3C120 11 113 33 97 28Q84 24 91 10L100 17Z" fill="#ff693a"/>
+   <path d="M25 34Q26 17 42 16L74 16Q90 17 91 34L90 42Q88 54 58 54Q28 54 26 42Z" fill="#ff693a"/>
+   <path d="M34 26Q38 21 45 21" fill="none" stroke="#ffb574" stroke-width="3"/>
+   <path d="M43 31V36M73 31V36" stroke-width="5"/>
+   <path d="M53 38Q58 44 63 38" fill="none"/>
+   <path d="M34 39H38M78 39H82" stroke="#ffb28f" stroke-width="3"/>
+  </g>
+ </defs>
+</svg>
+<header>
+ <div class="wrap top">
+  <button class="menu icon" aria-label="课程目录" aria-expanded="false" data-action="menu"></button>
+  <a class="brand" href="#course"><svg viewBox="0 0 116 64" aria-hidden="true"><use href="#crab"/></svg>Rust 自习室</a>
+  <nav id="topnav" aria-label="主要导航"></nav>
+  <div class="tools"><a href="#guide" id="guide"></a><button id="theme" class="icon" data-action="theme" aria-label="切换明暗"></button></div>
+ </div>
+</header>
+<div class="wrap layout">
+ <aside><div id="sidebar"></div></aside>
+ <button id="veil" aria-label="关闭目录" data-action="menu"></button>
+ <main id="main"></main>
+</div>
+<template id="art">
+<svg class="art" viewBox="0 0 286 162" aria-hidden="true">
+ <g fill="var(--grid)">
+  <pattern id="dots" patternUnits="userSpaceOnUse" width="11" height="11"><circle cx="2" cy="2" r="1.1"/></pattern>
+  <path d="M42 37H255V144H42Z" fill="url(#dots)"/>
+ </g>
+ <ellipse cx="148" cy="143" rx="124" ry="8" fill="var(--shadow)"/>
+ <g stroke="#433632" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M25 143H263M11 143H17M270 143H273" stroke="var(--ink)"/>
+  <path d="M79 132L74 138V142H192V132" fill="#bb9271"/>
+  <path d="M94 131L90 138V142H194V132" fill="#f6daaf"/>
+  <rect x="63" y="48" width="132" height="86" rx="10" fill="#d5b390"/>
+  <rect x="82" y="48" width="120" height="86" rx="10" fill="#ffe6be"/>
+  <path d="M69 69V95M75 69V95" stroke="#987658"/>
+  <rect x="92" y="58" width="100" height="59" rx="8" fill="#26444b"/>
+  <path d="M98 108V70Q98 64 104 64H184" fill="none" stroke="#172e34" stroke-width="3"/>
+  <path d="M115 77L126 87L115 97M135 97H149" fill="none" stroke="#a2efc5" stroke-width="4"/>
+  <path d="M99 125H112" stroke="#aa8164"/>
+  <circle cx="185" cy="125" r="3" fill="#7fc195"/>
+  <path d="M223 120Q219 105 212 100M224 118Q224 98 230 86M223 116L238 101" fill="none"/>
+  <path d="M220 110Q202 110 203 90Q221 95 220 110ZM225 102Q217 84 235 74Q240 91 225 102ZM227 109Q232 91 249 94Q246 111 227 109Z" fill="#74b6a0"/>
+  <path d="M209 117L213 140Q223 145 234 140L238 117" fill="#f89a61"/>
+  <rect x="207" y="113" width="33" height="7" rx="2" fill="#ffbe7e"/>
+  <path d="M24 128L74 128L78 140L24 141Q16 133 24 128" fill="#82c2b0"/>
+  <path d="M78 132H33V137H78Z" fill="#fff9df" stroke-width="1.3"/>
+  <path d="M75 115H34Q27 122 34 128H78Z" fill="#fda754"/>
+  <path d="M75 119H42V124H76Z" fill="#fff9df" stroke-width="1.3"/>
+  <path d="M51 123H57V133L54 130L51 133Z" fill="#f46446" stroke-width="1.3"/>
+ </g>
+ <use href="#crab" transform="translate(84 1) scale(.84)"/>
+ <g fill="none" stroke="var(--orange)" stroke-width="2.6" stroke-linecap="round"><path d="M51 42V28M44 35H58M211 22V32M206 27H216M255 58V66M251 62H259M70 25L64 18M76 16L74 9"/></g>
+ <g fill="var(--teal)"><circle cx="33" cy="74" r="2.4"/><circle cx="226" cy="44" r="2.4"/></g>
+</svg>
+</template>
+<noscript>请用启用了 JavaScript 的浏览器打开，或从 README.md 开始。</noscript>
+<script>
+const course = {"lessons":[{"group":0,"nav":"第一行代码","title":"让电脑说「你好」","time":10,"intro":"试着改一句话，看看代码和屏幕上的文字有什么关系。","lead":"程序就是一组写给电脑的指令。Rust 是写这些指令的语言。先猜猜下面的程序会显示什么，再点「查看结果」。","cases":[{"name":"打个招呼","why":"屏幕只显示双引号里的内容。println! 在末尾还会换行，所以第二句话会从新的一行开始。","code":"fn main() {\n    println!(\"你好，Rust！\");\n}","out":"你好，Rust！","error":false},{"name":"换一句话","why":"只改双引号里的文字，程序就换了一句台词。标点如果在引号里，也会原样显示。","code":"fn main() {\n    println!(\"我会写 Rust 了！\");\n}","out":"我会写 Rust 了！","error":false},{"name":"再说一句","why":"电脑按从上到下的顺序执行两条指令。两次 println!，输出两行。","code":"fn main() {\n    println!(\"你好，Rust！\");\n    println!(\"明天见！\");\n}","out":"你好，Rust！\n明天见！","error":false}],"notes":[["从哪里开始？","读到 `fn main()`，先把它当成程序的入口。`fn` 表示定义一段有名字的操作，`main` 是这个入口的名字。花括号 `{ }` 把它要做的事圈在一起。"],["哪部分是给人看的？","`println!` 是一个宏，先把它当作自带的打印工具，感叹号要保留。圆括号里放要打印的内容。英文双引号把一段文字围起来，这样的文字叫字符串。"],["为什么要有分号？","这里的 `;` 表示一条语句结束。写多条打印语句时，每条末尾都加上它。以后你还会看到故意不加分号的地方。"],["运行前发生了什么？","你写的是源代码。编译器会先检查代码，再把它翻译成电脑能执行的程序。网页展示预先验证的结果，下面的本机练习会让你亲自编译一次。"]],"pit":"如果提示 unknown start of token，检查代码符号是不是英文半角。文字内部可以用中文标点，包住文字的双引号请用英文输入法。","quiz":[["下面哪一行能原样打印“早安”两个字？",["println!(早安);","println!(\"早安\");","print!(\"早\");"],1,"文字要放进英文双引号里。早安没有引号时，会被当作一个名字去查找。"],["连续执行两次 println!(\"好\");，会看到什么？",["一行 好好","一行 好","两行，每行一个 好"],2,"每次 println! 打印完都会换行。"]],"fill":["补上打印工具的名字，记得带感叹号。","___(\"今天开始\");","println!","print 加上 ln 表示换行，末尾还有 !。"],"n":"01","hw":{"name":"第一张名片","task":"把双引号里面的文字改成 你好，Rust！ 保存后运行。注意中文逗号和感叹号。","hint":"只改引号里的字，保留英文双引号。","solution":"\"你好，Rust！\""}},{"group":0,"nav":"变量与可变性","title":"给数据起个名字","time":15,"intro":"把今天的学习时长记下来，再追加 5 分钟。","lead":"变量像一张写着名字的标签。用它记住一个值，后面的代码就能用名字找到这个值。切到「去掉 mut」，看看 Rust 会在哪一步拦住你。","cases":[{"name":"追加 5 分钟","why":"先拿出 10，加 5 得到 15，再用 15 更新 minutes。","code":"fn main() {\n    let mut minutes = 10;\n    minutes = minutes + 5;\n    println!(\"今天学了 {minutes} 分钟\");\n}","out":"今天学了 15 分钟","error":false},{"name":"追加 20 分钟","why":"改动右边的数字，同一个变量最后装的是 30。","code":"fn main() {\n    let mut minutes = 10;\n    minutes = minutes + 20;\n    println!(\"今天学了 {minutes} 分钟\");\n}","out":"今天学了 30 分钟","error":false},{"name":"去掉 mut","why":"第二行想更新已经赋值的变量，但声明时没有允许修改。给 minutes 加回 mut 就能运行。","code":"fn main() {\n    let minutes = 10;\n    minutes = minutes + 5;\n    println!(\"今天学了 {minutes} 分钟\");\n}","out":"error[E0384]: cannot assign twice to immutable variable `minutes`","error":true}],"notes":[["先取名，再使用","`let minutes = 10;` 给 10 起名叫 minutes。计算机会先算等号右边，再把结果交给左边。`=` 表示赋值，比较两个值是否相等用 `==`。"],["什么时候写 mut？","默认情况下，变量一旦有值，就不能再给它赋新值。打算更新才写 `let mut`。加 5 也可以简写为 `minutes += 5;`。"],["把值放进一句话","`\"{minutes} 分钟\"` 里的花括号是占位符，打印时会换成变量当前的值。另一种写法是 `println!(\"{} 分钟\", minutes);`。"],["再写一次 let 呢？","`let x = 2; let x = x + 1;` 可以运行。第二个 let 创建同名的新变量，遮住旧的，叫作遮蔽。新变量甚至可以换类型。"]],"pit":"看到 cannot assign twice to immutable variable，先找提示中的变量名，再回到它第一次出现的 let 那一行。","quiz":[["哪句声明方便稍后更新分数？",["let mut score = 0;","let score = 0;","mut score = 0;"],0,"let 声明变量，mut 允许之后更新。"],["let x = 2; let x = x * 3; 之后 x 是多少？",["2","6","编译失败"],1,"第二个 let 先用旧的 2 算出 6，再给新变量同一个名字。"]],"fill":["允许稍后修改 count。","let ___ count = 0;","mut","mutable 是“可变的”，写前三个字母。"],"n":"02","hw":{"name":"再学十分钟","task":"minutes 是已经学过的分钟数。把它增加 10，再交回新值。练习输入均为 0 到 1000。","hint":"先给 m 加 mut，再把第二行的注释符 // 去掉。","solution":"let mut m = minutes;\nm += 10;\nm"}},{"group":0,"nav":"类型与计算","title":"为什么 5 除以 2 得到 2？","time":15,"intro":"同样是数字，整数和小数的计算规则有区别。","lead":"把 5 颗糖平分给 2 个人，每人拿到几颗完整的糖？如果可以切开分，又能拿多少？对照三种运算的结果。","cases":[{"name":"整颗分","why":"两个整数相除，结果仍是整数。小数部分向零截去，5 / 2 得到 2。","code":"fn main() {\n    let total: i32 = 5;\n    let each = total / 2;\n    println!(\"{each}\");\n}","out":"2","error":false},{"name":"切开分","why":"带小数点的两个数按浮点数相除，结果是 2.5。","code":"fn main() {\n    let total: f64 = 5.0;\n    let each = total / 2.0;\n    println!(\"{each}\");\n}","out":"2.5","error":false},{"name":"还剩几颗","why":"% 求余数。5 = 2 × 2 + 1，所以还剩 1 颗。","code":"fn main() {\n    let total: i32 = 5;\n    let each = total % 2;\n    println!(\"{each}\");\n}","out":"1","error":false}],"notes":[["类型告诉电脑能做什么","`let total: i32 = 5;` 中冒号后面是类型。`i32` 表示有正负的 32 位整数，`u32` 表示非负的 32 位整数。很多时候编译器能推断类型，可以省去冒号和类型。"],["小数与转换","`f64` 可以表达小数。如果 total 已经是整数，可以写 `total as f64 / 2.0`，先把它转成浮点数。注意先除再转会丢掉原来的小数部分。"],["还有三种常见值","`true` 和 `false` 是布尔值，类型为 `bool`。`'好'` 是单个字符，类型为 `char`。`\"好\"` 是一段文本，类型为 `&str`。数字 `5` 和文字 `\"5\"` 也有区别。"],["从左到右怎么算？","加减乘除写作 `+ - * /`，乘除优先。用圆括号明确顺序，如 `(10 + 5) * 2`。整数除法和取余都不能用零作除数。"]],"pit":"遇到 mismatched types，找 expected（需要的类型）和 found（实际给的类型）。例如把 5.0 填进 i32 就会报错。","quiz":[["7 / 2 的结果是什么？",["3.5","4","3"],2,"整数除法丢掉小数部分。"],["哪个能表示“今天有没有学习”？",["bool","char","f64"],0,"是或否只有两种状态，正好用 true 和 false。"]],"fill":["求 17 分成每组 5 个后剩下的数量。","let left = 17 ___ 5;","%","余数等于 2。"],"n":"03","hw":{"name":"还剩几分钟","task":"每 25 分钟为一轮。给定总分钟数，求完成整轮后剩下的分钟数。","hint":"52 分钟能做两轮，还剩 2。求的是余数。","solution":"minutes % 25"}},{"group":1,"nav":"条件判断","title":"今天达标了吗？","time":15,"intro":"让程序根据学习时长，自动选择一句反馈。","lead":"把目标定在 20 分钟。先预测正好学了 20 分钟时会走哪条路，再切换不同的时长。","cases":[{"name":"20 分钟","why":">= 包括相等，条件成立，选中第一个分支。","code":"fn main() {\n    let minutes = 20;\n    let msg = if minutes >= 20 {\n        \"达标\"\n    } else {\n        \"继续加油\"\n    };\n    println!(\"{msg}\");\n}","out":"达标","error":false},{"name":"19 分钟","why":"差一分钟，条件是 false，于是选择 else 后的文字。","code":"fn main() {\n    let minutes = 19;\n    let msg = if minutes >= 20 {\n        \"达标\"\n    } else {\n        \"继续加油\"\n    };\n    println!(\"{msg}\");\n}","out":"继续加油","error":false},{"name":"改用 >","why":"20 不大于 20。少一个等号，边界就变了。","code":"fn main() {\n    let minutes = 20;\n    let msg = if minutes > 20 {\n        \"达标\"\n    } else {\n        \"继续加油\"\n    };\n    println!(\"{msg}\");\n}","out":"继续加油","error":false}],"notes":[["读成一句中文","`if` 后放条件。条件为真就执行第一对花括号，条件为假就执行 `else` 后面的部分。只会执行其中一条路。"],["比较与组合","`>=` 是大于或等于，`!=` 是不等于。`a && b` 要求两边都成立，`a || b` 至少一边成立。`!done` 把真假反过来。"],["判断也能产生一个值","这里整个 `if ... else ...` 算出一句话，交给 msg。因此每个分支末尾都是一段文字，不加分号。两个分支给出的类型要能统一。"],["三个结果怎么办？","写成 `if n >= 60 { \"长\" } else if n >= 20 { \"中\" } else { \"短\" }`。从上往下，只取第一个符合的分支，试想把前两个条件交换会怎样。"]],"pit":"Rust 要求条件是 bool。判断 n 是不是 0 要写 if n == 0，单独写 if n 或 if n = 0 都不行。","quiz":[["目标至少 30 分钟，哪个条件正确？",["m > 30","m >= 30","m == 30"],1,"至少包含 30 本身，也包含比 30 大的情况。"],["true && false 得到什么？",["true","1","false"],2,"&& 要求两边都为真。"]],"fill":["在不达标时选择第二个值。","if n >= 20 { \"好\" } ___ { \"再试\" }","else","如果……否则……"],"n":"04","hw":{"name":"门槛算不算","task":"学满 30 分钟就达标。修好这个判断，让它在刚好 30 时也能返回 true。","hint":"试一试 29、30、31。单独一个 > 包含 30 吗？","solution":"m >= 30"}},{"group":1,"nav":"循环与累加","title":"把每天的分钟数加起来","time":20,"intro":"跟踪一个变量，看看循环每走一轮，数字怎样变化。","lead":"三天分别学了 10、15、20 分钟。可以把第一次的结果留给下一轮使用。试着先在心里算出第二轮结束后的总数。","cases":[{"name":"三天","why":"每次取一个数，先加再打印。所以看到 10、25、45。","code":"fn main() {\n    let mut total = 0;\n    for m in [10, 15, 20] {\n        total += m;\n        println!(\"累计 {total}\");\n    }\n}","out":"累计 10\n累计 25\n累计 45","error":false,"values":[10,15,20]},{"name":"有一天休息","why":"第二轮仍然执行，只是加了 0。","code":"fn main() {\n    let mut total = 0;\n    for m in [10, 0, 20] {\n        total += m;\n        println!(\"累计 {total}\");\n    }\n}","out":"累计 10\n累计 10\n累计 30","error":false,"values":[10,0,20]},{"name":"换成范围","why":"1..=4 包含 4。每轮分别加 1、2、3、4。","code":"fn main() {\n    let mut total = 0;\n    for m in 1..=4 {\n        total += m;\n        println!(\"累计 {total}\");\n    }\n}","out":"累计 1\n累计 3\n累计 6\n累计 10","error":false,"values":[1,2,3,4]}],"notes":[["把同类值排成一队","`[10, 15, 20]` 是数组，长度固定，里面的元素类型相同。`for m in ...` 每次取出一个元素，暂时叫它 m。"],["把总数放在循环外","先设 `total = 0`。循环体就是花括号里会重复执行的部分。如果把初始化写在里面，每一轮都会从零开始。"],["重复指定次数","`0..3` 依次给出 0、1、2，右端不包括在内。`1..=3` 则给出 1、2、3。用 `for _ in 0..3` 表示重复三遍但不用当前数字。"],["何时停下来？","`while n > 0 { n -= 1; }` 每轮开始先检查条件。`loop` 会一直重复，可以用 `break` 退出循环，用 `continue` 跳过这一轮剩余部分。"]],"pit":"要只打印最终结果，把 println! 移到 for 的右花括号之后。此时 total 还在，m 已经离开自己的作用域，不能再用了。","quiz":[["for n in 1..4 会取到哪些值？",["1、2、3","1、2、3、4","0、1、2、3"],0,"两个点的范围不含右端点。"],["累计值每一轮都变回零，先检查哪里？",["数组长度","total 的初始化位置","引号"],1,"把初始化放到循环外，上一轮结果才能留下来。"]],"fill":["把本轮的 m 加进已有的 total。","total ___ m;","+=","这句等价于 total = total + m。"],"n":"05","hw":{"name":"四天的总时长","task":"用 for 把四天的分钟数加起来。每天在 0 到 1440 之间。","hint":"把第一次赋值放在循环外，每次取一个 m 加到 total。","solution":"let mut total = 0;\nfor m in days {\n    total += m;\n}\ntotal"}},{"group":1,"nav":"函数与返回值","title":"把一段计算变成函数","time":20,"intro":"给一段常用的计算取名，以后换个数字就能再用。","lead":"一轮专注学习 25 分钟。把轮数交给 minutes，拿回分钟数。注意下面有两段函数，程序仍然从 main 开始。","cases":[{"name":"2 轮","why":"main 调用 minutes(2)，参数 rounds 得到 2。函数算出 50，把它交给 time，然后才打印。","code":"fn minutes(rounds: i32) -> i32 {\n    rounds * 25\n}\n\nfn main() {\n    let time = minutes(2);\n    println!(\"{time}\");\n}","out":"50","error":false},{"name":"4 轮","why":"函数定义没变，只换了输入。同一段计算可以反复调用。","code":"fn minutes(rounds: i32) -> i32 {\n    rounds * 25\n}\n\nfn main() {\n    let time = minutes(4);\n    println!(\"{time}\");\n}","out":"100","error":false},{"name":"加个分号","why":"分号会丢弃这个表达式的值。函数承诺返回 i32，实际却隐式返回了空元组 ()。删掉这个分号。","code":"fn minutes(rounds: i32) -> i32 {\n    rounds * 25;\n}\n\nfn main() {\n    let time = minutes(2);\n    println!(\"{time}\");\n}","out":"error[E0308]: mismatched types","error":true}],"notes":[["看懂函数的第一行","`fn` 后面是函数名。圆括号里写参数，也就是需要别人给它的输入。`rounds: i32` 要求传入一个整数。`-> i32` 表示它会交回一个整数。"],["表达式会算出一个值","`rounds * 25` 是一个表达式。在函数末尾省略分号，这个值就成了返回值。也能明确写成 `return rounds * 25;`，return 常用于提前结束。"],["返回和打印有什么区别？","`println!` 把信息显示给人看。返回值可以继续参与运算，例如 `minutes(2) + 5` 是 55。只打印的函数没有交回这个数字。"],["一次传两个值","例如 `fn add(a: i32, b: i32) -> i32 { a + b }`，调用 `add(3, 5)`，第一个数交给 a，第二个交给 b。"]],"pit":"看到 expected i32, found ()，先看函数最后一个表达式是否多了分号。再看有没有只打印、忘了返回。","quiz":[["minutes(3) + 1 是多少？",["75","76","26"],1,"先算函数返回的 75，再加 1。"],["哪个函数能返回数字 7？",["fn n() -> i32 { 7; }","fn n() -> i32 { println!(\"7\"); }","fn n() -> i32 { 7 }"],2,"最后一个表达式没有分号，值会被交给调用者。"]],"fill":["补上返回类型前面的符号。","fn twice(x: i32) ___ i32 { x * 2 }","->","一个减号加一个大于号。"],"n":"06","hw":{"name":"从小时到分钟","task":"给定小时 h 和额外分钟 m，返回总分钟数。例如 1 小时 15 分钟是 75 分钟。输入不超过一天。","hint":"先乘再加，最后一个表达式不要带分号。","solution":"h * 60 + m"}},{"group":2,"nav":"所有权与移动","title":"一段文字归谁管？","time":25,"intro":"同样是写下 b = a，为什么有时 a 就不能再用了？","lead":"想象一本需要归还的书。把书交给别人、复印一本、借给别人看，后果各不相同。依次切换三个版本，找出哪一行决定了 a 还能不能使用。","cases":[{"name":"交给 b","why":"把 String 移动给 b 之后，b 负责管理这份内容。a 不能再用来读它。","code":"fn main() {\n    let a = String::from(\"笔记\");\n    let b = a;\n    println!(\"{b}\");\n}","out":"笔记","error":false},{"name":"再读 a","why":"所有权已转移。编译器发现你还想通过旧名字 a 读这份内容，就拒绝编译。","code":"fn main() {\n    let a = String::from(\"笔记\");\n    let b = a;\n    println!(\"{a} / {b}\");\n}","out":"error[E0382]: borrow of moved value: `a`","error":true},{"name":"复制一份","why":"clone() 给字符串复制出独立的一份。现在两个名字各管一份，互不影响。","code":"fn main() {\n    let a = String::from(\"笔记\");\n    let b = a.clone();\n    println!(\"{a} / {b}\");\n}","out":"笔记 / 笔记","error":false}],"notes":[["为什么需要所有权？","程序运行时，数据要占用内存。Rust 用所有权规则决定谁负责清理数据。就本例的 String 而言，同一份字符串在同一时刻只有一个所有者。"],["从哪里活到哪里？","`String::from(\"笔记\")` 从文字创建一份自己拥有的字符串。`let b = a;` 把它移动给 b。到 main 末尾的 `}`，b 离开作用域，这份字符串占用的内存随之释放。"],["为什么数字不一样？","换成 `let a = 10; let b = a;`，两个都能继续用。i32、bool 等类型实现了 `Copy`，赋值会复制值。String 没有实现 Copy。"],["传给函数也会移动吗？","如果参数写作 `s: String`，调用 `show(a)` 就会把 a 交出去。确实要两份才用 clone。如果只是看一下，下一课用引用就够了。"]],"pit":"看到 borrow of moved value，找 value moved here 标记的那一行。先判断接收方需要拥有、只读，还是需要一份独立副本。","quiz":[["let a = String::from(\"A\"); let b = a; 之后谁能读这份内容？",["只有 a","只有 b","两个都可以"],1,"这里的 String 被移动给 b。"],["let a = 8; let b = a; 能再打印 a 吗？",["能","不能","要先写 mut"],0,"整数可以按值复制，mut 只管能否修改。"]],"fill":["让 b 拥有独立的一份 String。","let b = a.___();","clone","显式克隆一份。"],"n":"07","hw":{"name":"两份独立的笔记","task":"让 b 成为 a 的独立副本，交回两份内容。圆括号把两个值组成一对，叫元组。","hint":"先把 String::new() 这个空字符串换成 a，读一次报错，再试 a.clone()。","solution":"let b = a.clone();\n(a, b)"}},{"group":2,"nav":"引用与借用","title":"借来看，还是借来改？","time":25,"intro":"让函数使用你的数据，调用完还能继续用原来的名字。","lead":"给别人看笔记，和请别人帮你改笔记，需要不同权限。看代码中的 & 在哪儿出现，再看 main 最后能不能继续使用原文。","cases":[{"name":"只读借用","why":"&note 借出读取权限。show 读完后，note 仍然属于 main。","code":"fn show(s: &str) {\n    println!(\"读到：{s}\");\n}\n\nfn main() {\n    let note = String::from(\"学 Rust\");\n    show(&note);\n    println!(\"原文：{note}\");\n}","out":"读到：学 Rust\n原文：学 Rust","error":false},{"name":"可变借用","why":"note 本身允许修改，函数也声明需要修改权限。push_str 在原文末尾追加文字。","code":"fn edit(s: &mut String) {\n    s.push_str(\"！\");\n}\n\nfn main() {\n    let mut note = String::from(\"学 Rust\");\n    edit(&mut note);\n    println!(\"{note}\");\n}","out":"学 Rust！","error":false},{"name":"借用冲突","why":"最后一行还要用 a，读者仍在等着看。此时又把原文借给 b 修改，两次借用重叠了。把打印 a 的一行移到创建 b 之前即可。","code":"fn main() {\n    let mut note = String::from(\"学 Rust\");\n    let a = &note;\n    let b = &mut note;\n    b.push_str(\"！\");\n    println!(\"{a}\");\n}","out":"error[E0502]: cannot borrow `note` as mutable because it is also borrowed as immutable","error":true}],"notes":[["引用是什么？","引用指向一份已经存在的数据。写 `&note` 就能借用它，不接管清理责任。函数的 `s: &str` 表示借来一段文字看，可以接收 String 借出的文本。"],["修改需要两边同意","`let mut note` 让原变量可以修改。调用时写 `&mut note`，参数写 `&mut String`。函数若要通过可变引用修改一个整数，可以写 `*n += 1;`，星号让你操作它指向的数。"],["能借给几个人？","对同一份数据，在借用重叠的时间内，可以有多个共享引用，或者一个独占的可变引用。读者最后一次使用之后，往往就可以开始修改了。"],["引用能留多久？","引用有效的那段时间叫生命周期。被借的内容必须活得够久。例如函数里创建的局部 String 在退出时会释放，不能把指向它的引用返回给外面。可以直接返回 String。"]],"pit":"读到 cannot borrow 时，从冲突引用的创建处往后看它最后一次在哪里使用。先完成读取，再修改，通常不用复制。","quiz":[["函数只想读取一段文字，哪个参数更合适？",["s: String","s: &mut String","s: &str"],2,"&str 借来读，调用者保留自己的字符串。"],["两个共享引用可以同时读取同一份数据吗？",["可以","不可以","必须先 clone"],0,"共享读允许多个读者。修改时才需要独占访问。"]],"fill":["edit 需要可变借用，note 已经用 let mut 声明。","edit(___ note);","&mut","先写借用符，再写可变标记。"],"n":"08","hw":{"name":"给笔记盖章","task":"通过可变引用，在已有文字末尾追加一个 ✓，不要覆盖原文。","hint":"对 s 调用 push_str，字符串使用英文双引号。","solution":"s.push_str(\"✓\");"}},{"group":2,"nav":"向量与切片","title":"把多条记录放进一个列表","time":20,"intro":"用 Vec 追加记录，用切片只看其中几天。","lead":"数组长度固定。还不知道未来会有多少条记录时，可以先建一个能增长的向量 Vec。试试看下标 1 对应哪一天。","cases":[{"name":"前两天","why":"0..2 选下标 0 和 1，取到 10 和 20。","code":"fn main() {\n    let mut days = vec![10, 20];\n    days.push(30);\n    println!(\"{:?}\", &days[0..2]);\n}","out":"[10, 20]","error":false},{"name":"从第二天起","why":"从下标 1 一直借到末尾，能看到刚追加的 30。","code":"fn main() {\n    let mut days = vec![10, 20];\n    days.push(30);\n    println!(\"{:?}\", &days[1..]);\n}","out":"[20, 30]","error":false},{"name":"安全取第 5 天","why":"没有下标 4。get 返回表示缺失的 None，程序可以继续处理。","code":"fn main() {\n    let mut days = vec![10, 20];\n    days.push(30);\n    println!(\"{:?}\", days.get(4));\n}","out":"None","error":false}],"notes":[["创建和追加","`vec![10, 20]` 建立一个向量。`Vec\u003ci32>` 读作“元素都是 i32 的向量”。尖括号给通用容器指定里面装的类型。`push` 在尾部添加一个元素，`len()` 返回元素个数。"],["从零编号","`days[0]` 是第一个元素。长度是 3 时，最后一个下标是 2。`days[3]` 会导致程序运行时出错并停止，叫作 panic。位置不确定时优先用 `get`。"],["切一段借来看","`&days[0..2]` 借出开头两个元素，类型是 `&[i32]`，叫作切片。`&days[..]` 借出全部。函数接收切片也能读数组，像 `fn sum(xs: &[i32]) -> i32`。"],["打印列表和中文","`{:?}` 用调试格式显示列表等值。文本也有切片 `&str`，但字符串的下标按 UTF-8 字节计算。`\"好\".len()` 是 3，`\"好\".chars().count()` 是 1。切在字符中间会 panic。"]],"pit":"for m in days 会消费这个向量。后面还想用 days，就写 for m in &days，此时 m 是引用，可以用 *m 读出整数。","quiz":[["vec![4, 8, 9] 中下标 1 是多少？",["4","8","9"],1,"从 0 开始编号。"],["想借前 3 个元素，已知长度足够，怎么写？",["&xs[1..3]","&xs[0..=3]","&xs[..3]"],2,"借出下标 0、1、2，右端 3 不包括在内。"]],"fill":["把 25 加到向量的末尾。","days.___(25);","push","在尾部推入一个元素。"],"n":"09","hw":{"name":"只加前两天","task":"接收一个切片，把开头两天的时长相加。已知至少两天，每天不超过 1440 分钟。","hint":"下标从 0 开始。别把第三天也算进去。","solution":"days[0] + days[1]"}},{"group":3,"nav":"结构体与方法","title":"给一条记录加上科目","time":20,"intro":"把属于同一天的信息放在一起，再让记录自己判断是否达标。","lead":"只存一个数字，很快就会忘记它代表什么。把科目和时长打包为一条 Study 记录，每个部分都有自己的名字。","cases":[{"name":"25 分钟","why":"day 是一条具体记录。day.done() 借用这条记录，用其中的 25 和 20 比较。","code":"struct Study {\n    topic: String,\n    minutes: u32,\n}\n\nimpl Study {\n    fn done(&self) -> bool {\n        self.minutes >= 20\n    }\n}\n\nfn main() {\n    let day = Study {\n        topic: String::from(\"Rust\"),\n        minutes: 25,\n    };\n    println!(\"{} 达标了吗？{}\", day.topic, day.done());\n}","out":"Rust 达标了吗？true","error":false},{"name":"15 分钟","why":"方法一样，记录不同，返回的布尔值也不同。","code":"struct Study {\n    topic: String,\n    minutes: u32,\n}\n\nimpl Study {\n    fn done(&self) -> bool {\n        self.minutes >= 20\n    }\n}\n\nfn main() {\n    let day = Study {\n        topic: String::from(\"Rust\"),\n        minutes: 15,\n    };\n    println!(\"{} 达标了吗？{}\", day.topic, day.done());\n}","out":"Rust 达标了吗？false","error":false},{"name":"提高目标","why":"把规则集中写在方法里，调用它的地方都会采用新目标。","code":"struct Study {\n    topic: String,\n    minutes: u32,\n}\n\nimpl Study {\n    fn done(&self) -> bool {\n        self.minutes >= 30\n    }\n}\n\nfn main() {\n    let day = Study {\n        topic: String::from(\"Rust\"),\n        minutes: 25,\n    };\n    println!(\"{} 达标了吗？{}\", day.topic, day.done());\n}","out":"Rust 达标了吗？false","error":false}],"notes":[["先画表头","`struct Study` 定义一种新类型。topic 和 minutes 叫字段，冒号后指定各自的类型。像给一张表规定列名和每列允许的数据。"],["再填一行","`Study { ... }` 创建一个具体的值，叫实例。通过 `day.topic` 访问字段。要改成 30，可以先用 `let mut day` 声明，再写 `day.minutes = 30;`。"],["方法知道自己在处理谁","`impl Study` 里给 Study 定义操作。`day.done()` 把 day 作为接收者，`&self` 就是借用这一条具体记录。要能修改字段则写 `&mut self`。"],["和普通函数对照","`day.done()` 也可以写成 `Study::done(&day)`。同一类型下不带 self 的函数叫关联函数，前面见过的 `String::from` 就是一例。"]],"pit":"创建结构体漏了字段会看到 missing field。检查定义中的每个字段。topic 要的是 String，直接写 \"Rust\" 给出的却是 &str。","quiz":[["要读 day 的分钟数，应写什么？",["day.minutes","Study.minutes","day.minutes()"],0,"day 是实例，minutes 是字段，不需要调用。"],["只查看记录，方法第一个参数怎么写？",["self","&mut self","&self"],2,"共享借用够用了，也不会消耗这条记录。"]],"fill":["开始为 Study 定义方法。","___ Study { /* 方法写在这里 */ }","impl","implementation 的前四个字母。"],"n":"10","hw":{"name":"离目标还差多久","task":"补完方法，返回距离 30 分钟还差多少。已经达标则返回 0。","hint":"先判断 self.minutes 是否已到 30，避免无符号整数出现负数。","solution":"    if self.minutes >= 30 {\n        0\n    } else {\n        30 - self.minutes\n    }"}},{"group":3,"nav":"枚举与匹配","title":"没记录，和学了零分钟","time":25,"intro":"用 Option 保留“没有数据”的信息，用 match 分情况处理。","lead":"昨天确实休息了，和昨天忘了记，是两件事。给程序三个不同输入，看看哪两个容易被误当成一回事。","cases":[{"name":"有记录","why":"Some(25) 里装着数字 25。第一个模式不符合，第二个模式把数字取名为 m。","code":"fn report(day: Option\u003cu32>) {\n    match day {\n        Some(0) => println!(\"休息日\"),\n        Some(m) => println!(\"学习 {m} 分钟\"),\n        None => println!(\"还没记录\"),\n    }\n}\n\nfn main() {\n    report(Some(25));\n}","out":"学习 25 分钟","error":false},{"name":"休息日","why":"Some(0) 里有一个确定的数字，第一条就匹配成功。","code":"fn report(day: Option\u003cu32>) {\n    match day {\n        Some(0) => println!(\"休息日\"),\n        Some(m) => println!(\"学习 {m} 分钟\"),\n        None => println!(\"还没记录\"),\n    }\n}\n\nfn main() {\n    report(Some(0));\n}","out":"休息日","error":false},{"name":"没记录","why":"None 表示这次没有数字，所以单独给出提示。","code":"fn report(day: Option\u003cu32>) {\n    match day {\n        Some(0) => println!(\"休息日\"),\n        Some(m) => println!(\"学习 {m} 分钟\"),\n        None => println!(\"还没记录\"),\n    }\n}\n\nfn main() {\n    report(None);\n}","out":"还没记录","error":false}],"notes":[["一组可能性","`enum Status { Rest, Studied(u32) }` 定义枚举，一个值一次只属于其中一种情况，例如 `Status::Rest` 或 `Status::Studied(25)`。不同情况还可以携带不同的数据。"],["标准库已经准备好了 Option","`Option\u003cT>` 只有 `Some(T)` 和 `None` 两种可能。T 是类型的占位符，换成 u32 就是“可能有一个非负整数”。`days.get(0)` 则会返回一个可能存在的引用。"],["从上到下试一遍","`match` 每条分支左边是要匹配的模式，右边是匹配后的操作。只用第一个命中的分支，所以具体的 Some(0) 要放在 Some(m) 前面。"],["为什么必须写 None？","match 要覆盖所有可能。可以用 `_` 接住所有剩余情况。只在有值时做一件事，也可以写 `if let Some(m) = day { println!(\"{m}\"); }`。"]],"pit":"不要随手把缺失值改成 0。比如算平均数时，休息日可能需要算进天数，没记录的日子却应该排除。","quiz":[["有记录且时长为零用什么？",["None","Some(0)","false"],1,"Some(0) 明确保留了零这条记录。"],["先写 Some(m) 再写 Some(0) 会怎样？",["0 会匹配第二条","两条都执行","第二条永远到不了"],2,"Some(m) 能匹配所有有值的情况，已经包含 0。"]],"fill":["填入代表没有记录的枚举值。","let day: Option\u003cu32> = ___;","None","和 Some 相对，首字母大写。"],"n":"11","hw":{"name":"读懂第一天","task":"get(0) 返回 Option\u003c&u32>。如果存在第一条记录，就返回它的数值，否则返回 0。","hint":"用 match。Some(m) 里的 m 是引用，*m 能读出整数。","solution":"match days.get(0) {\n    Some(m) => *m,\n    None => 0,\n}"}},{"group":3,"nav":"错误处理","title":"输入写错了怎么办？","time":25,"intro":"把用户输入的文字转成数字，失败时给出能看懂的提示。","lead":"从文件读到的“25”是一段文字。转成数字可能成功，也可能失败。看看空格、字母和负号分别会带来什么结果。","cases":[{"name":"有空格","why":"trim() 去掉首尾空白，parse 把文字转成数字。成功时 ? 取出 25，最后包装成 Ok(25)。","code":"fn read(text: &str) -> Result\u003cu32, String> {\n    let n = text\n        .trim()\n        .parse::\u003cu32>()\n        .map_err(|_| String::from(\"请输入非负整数\"))?;\n    Ok(n)\n}\n\nfn main() {\n    match read(\" 25 \") {\n        Ok(n) => println!(\"{n} 分钟\"),\n        Err(msg) => println!(\"出错了：{msg}\"),\n    }\n}","out":"25 分钟","error":false},{"name":"写成字母","why":"parse 失败，map_err 换成中文说明。? 提前从 read 返回 Err，main 负责给出提示。","code":"fn read(text: &str) -> Result\u003cu32, String> {\n    let n = text\n        .trim()\n        .parse::\u003cu32>()\n        .map_err(|_| String::from(\"请输入非负整数\"))?;\n    Ok(n)\n}\n\nfn main() {\n    match read(\"abc\") {\n        Ok(n) => println!(\"{n} 分钟\"),\n        Err(msg) => println!(\"出错了：{msg}\"),\n    }\n}","out":"出错了：请输入非负整数","error":false},{"name":"输入负数","why":"u32 不接受负数。这个输入和 abc 一样不能变成 u32。","code":"fn read(text: &str) -> Result\u003cu32, String> {\n    let n = text\n        .trim()\n        .parse::\u003cu32>()\n        .map_err(|_| String::from(\"请输入非负整数\"))?;\n    Ok(n)\n}\n\nfn main() {\n    match read(\"-1\") {\n        Ok(n) => println!(\"{n} 分钟\"),\n        Err(msg) => println!(\"出错了：{msg}\"),\n    }\n}","out":"出错了：请输入非负整数","error":false}],"notes":[["成功或失败","`Result\u003cT, E>` 是枚举。成功是 `Ok(结果)`，失败是 `Err(原因)`。如果只在乎有没有值可用 Option，如果还想知道失败原因就用 Result。"],["从左到右读","`text.trim()` 借出清理首尾空格后的文本。`parse::\u003cu32>()` 尝试把它解析为 u32。书写时跟在方法名后面的 `::\u003cu32>` 指定目标类型。"],["把错误换成一句中文","`map_err` 只处理失败。两根竖线中间是一个小函数的参数，`|_|` 表示这里忽略原始原因，统一换成自己写的提示。下一课会再用这种写法。"],["问号的两条路","成功时 `?` 解开 Ok，拿到内部的值。失败时它提前把错误传回调用者。这里 read 返回兼容的 Result，所以能用问号。在返回 () 的 main 里可以像示例一样用 match。"]],"pit":"unwrap() 在 Err 或 None 上会 panic。对于别人输入的内容，先想好失败时的反馈，再用 match 或 ? 处理。","quiz":[["\" 8 \".trim().parse::\u003cu32>() 得到什么？",["Ok(8)","Some(8)","Err"],0,"trim 去空白，parse 返回 Result。"],["对 Err 使用这里的 ?，接下来怎样？",["自动得到 0","从当前函数提前返回错误","一直重试"],1,"调用方有机会决定怎样处理失败。"]],"fill":["补上表示失败的变体。","match result { Ok(n) => n, ___(_) => 0 }","Err","与 Ok 成对。"],"n":"12","hw":{"name":"清理输入","task":"把文字两端的空白去掉，再尝试解析为 u32。成功返回 Ok(数值)，失败返回 Err(\"格式错误\")。","hint":"match text.trim().parse::\u003cu32>()，分别处理 Ok(n) 和 Err(_) 。","solution":"match text.trim().parse::\u003cu32>() {\n    Ok(n) => Ok(n),\n    Err(_) => Err(\"格式错误\"),\n}"}},{"group":3,"nav":"迭代器与闭包","title":"筛出达标的日子","time":20,"intro":"把“逐个取出、筛选、汇总”连起来写。","lead":"四条记录里，哪些大于等于 20？先在纸上画圈，再看看同一批数据怎样得到天数、总时长和列表。","cases":[{"name":"数天数","why":"符合条件的只有 20 和 30，count() 数出 2 项。","code":"fn main() {\n    let days = vec![10, 20, 0, 30];\n    let passed = days.iter().copied().filter(|m| *m >= 20);\n    let result = passed.count();\n    println!(\"{result:?}\");\n}","out":"2","error":false},{"name":"求总和","why":"sum 把 20 和 30 相加。这里明确要求得到 i32。","code":"fn main() {\n    let days = vec![10, 20, 0, 30];\n    let passed = days.iter().copied().filter(|m| *m >= 20);\n    let result = passed.sum::\u003ci32>();\n    println!(\"{result:?}\");\n}","out":"50","error":false},{"name":"收成列表","why":"collect 把符合条件的数字装进一个新向量。下划线让编译器推断元素类型。","code":"fn main() {\n    let days = vec![10, 20, 0, 30];\n    let passed = days.iter().copied().filter(|m| *m >= 20);\n    let result = passed.collect::\u003cVec\u003c_>>();\n    println!(\"{result:?}\");\n}","out":"[20, 30]","error":false}],"notes":[["一次拿一个","`days.iter()` 借用向量，依次提供元素的引用。`copied()` 把引用指向的整数复制出来，原向量仍然可用。`into_iter()` 对这个向量则会拿走所有权。"],["竖线中间是谁？","`|x| x * 2` 是一个没有名字的小函数，叫闭包。它接收一个 x 并返回两倍的值。闭包也能用周围的变量，比如 `|m| *m >= goal`。"],["筛选和变换","filter 会把每个候选项借给闭包，因此这里 m 是整数的引用，用 `*m` 读出数值。返回 true 才保留。换成 `map(|m| m * 2)` 则把每个整数都变成两倍。"],["真正用起来才计算","filter 和 map 会构造新的迭代器，等到 count、sum、collect 或 for 索取元素时才逐个处理。这里调用 count 后 passed 已被消耗，要再算一次需重新创建迭代器。"]],"pit":"忘记了 * 就看编译器提示的是 &i32 还是 i32。也可以先用 for 和 if 写清楚，再尝试改成一串方法。","quiz":[["[10, 20, 0, 30] 中有几项严格大于 20？",["2","1","3"],1,"严格大于会排除 20。"],["要把每条时长都换算成秒，用哪个方法？",["count","filter","map"],2,"map 逐项变换值，filter 会去掉不符合条件的项。"]],"fill":["计算这个迭代器中项目的个数。","let n = passed.___();","count","英文“计数”。"],"n":"13","hw":{"name":"筛选再求和","task":"只把不少于 20 分钟的那些天加起来。练习数据的总和不会超出 u32。","hint":"在 copied() 和 sum() 之间插入 filter，满足 >= 20 的才保留。","solution":"days.iter().copied().filter(|m| *m >= 20).sum()"}},{"group":4,"nav":"模块与自动测试","title":"让电脑帮你查作业","time":20,"intro":"把判断规则单独放好，用测试保护最容易写错的边界。","lead":"还记得正好 20 分钟算不算达标吗？把这个约定写成断言。故意改错一次，学习怎样读失败信息。","cases":[{"name":"测试 20 分钟","why":"测试把 20 交给 done，返回 true，断言成立。这里运行的是测试，main 的打印不会执行。","code":"mod goal {\n    pub fn done(m: u32) -> bool {\n        m >= 20\n    }\n}\n\nuse goal::done;\n\nfn main() {\n    println!(\"{}\", done(20));\n}\n\n#[test]\nfn at_goal() {\n    assert!(done(20));\n}","out":"test at_goal ... ok","error":false},{"name":"规则写成 >","why":"把 >= 改成 > 后，刚好 20 就返回 false。测试执行了，但断言没有通过。","code":"mod goal {\n    pub fn done(m: u32) -> bool {\n        m > 20\n    }\n}\n\nuse goal::done;\n\nfn main() {\n    println!(\"{}\", done(20));\n}\n\n#[test]\nfn at_goal() {\n    assert!(done(20));\n}","out":"test at_goal ... FAILED","error":true},{"name":"再测 19 分钟","why":"同一个测试里检查两件事。第二个 ! 代表取反，要求 19 不能达标。","code":"mod goal {\n    pub fn done(m: u32) -> bool {\n        m >= 20\n    }\n}\n\nuse goal::done;\n\nfn main() {\n    println!(\"{}\", done(20));\n}\n\n#[test]\nfn at_goal() {\n    assert!(done(20));\n    assert!(!done(19));\n}","out":"test at_goal ... ok","error":false}],"notes":[["把相关代码放在一起","`mod goal` 定义模块。函数默认对外私有，加上 `pub` 才能在这里由外部调用。完整路径是 `goal::done`，用 `use` 引入后可以直接写 done。"],["怎样写一个测试？","在函数前加上 `#[test]`。运行 `cargo test --example l14` 会找到并执行这里的测试。`cargo run --example l14` 则运行 main。"],["断言就是可检查的要求","`assert!(条件)` 要求条件为真，`assert_eq!(实际值, 期望值)` 要求相等。按这个顺序写，失败时 left 是你算的，right 是期望的。"],["选什么数据最划算？","要验证至少 20 分钟，选 19、20、21 分别检查边界的两侧和边界本身。再加上零或空列表。只测 30，很难发现 > 和 >= 写反了。"]],"pit":"编译通过只能说明这段代码符合编译器的检查。测试失败时，先读具体失败的测试名和断言，再回到业务规则，别急着改期望值。","quiz":[["哪个输入能区分 > 20 和 >= 20？",["21","19","20"],2,"只有正好 20 时两个表达式的结果不同。"],["assert_eq!(2 + 2, 5) 会怎样？",["运行测试时失败","自动修复","编译器拒绝加法"],0,"类型可以相加，但结果是 4，不符合断言。"]],"fill":["把下面的函数标为测试。","#[___] fn check() { assert!(true); }","test","测试命令的第二个单词。"],"n":"14","hw":{"name":"把边界写进测试","task":"修正模块里的规则，让至少 30 分钟就达标。再到文件末尾自己加一条检查 29 分钟不达标的断言。","hint":"先按原样跑测试，观察失败位置。修好后用 assert!(!passed(29)); 补上边界下方的一例。","solution":"    m >= 30\n\n// 还要在测试函数末尾加上\nassert!(!passed(29));"}},{"group":4,"nav":"项目 · 学习周报","title":"写一个学习周报工具","time":40,"intro":"从文件读取每天的学习时长，统计总分钟数，并报告无效记录。","lead":"一行代表一天。空行跳过，非负整数计入总数，无法解析的非空行记作无效。先读一眼 data/week.txt，试算总和。下面这份完整程序也能在终端接收文件路径。","cases":[{"name":"本周记录","why":"20 + 15 + 30 + 25 = 90。空行跳过，oops 不能转成整数，所以有 1 行无效。","code":"use std::{env, fs};\n\nfn report(text: &str) -> String {\n    let mut total = 0_u64;\n    let mut bad = 0;\n    for line in text.lines() {\n        let line = line.trim();\n        if line.is_empty() {\n            continue;\n        }\n        match line.parse::\u003cu32>() {\n            Ok(m) => total += u64::from(m),\n            Err(_) => bad += 1,\n        }\n    }\n    format!(\"共 {total} 分钟，无效 {bad} 行\")\n}\n\nfn main() {\n    let path = env::args()\n        .nth(1)\n        .unwrap_or_else(|| String::from(\"data/week.txt\"));\n    match fs::read_to_string(&path) {\n        Ok(text) => println!(\"{}\", report(&text)),\n        Err(e) => {\n            eprintln!(\"无法读取 {path}：{e}\");\n            std::process::exit(1);\n        }\n    }\n}","out":"共 90 分钟，无效 1 行","error":false},{"name":"另一份文件","why":"5 和 10 相加得到 15。-3 不能解析成 u32，计为无效。","code":"use std::{env, fs};\n\nfn report(text: &str) -> String {\n    let mut total = 0_u64;\n    let mut bad = 0;\n    for line in text.lines() {\n        let line = line.trim();\n        if line.is_empty() {\n            continue;\n        }\n        match line.parse::\u003cu32>() {\n            Ok(m) => total += u64::from(m),\n            Err(_) => bad += 1,\n        }\n    }\n    format!(\"共 {total} 分钟，无效 {bad} 行\")\n}\n\nfn main() {\n    let path = env::args()\n        .nth(1)\n        .unwrap_or_else(|| String::from(\"data/short.txt\"));\n    match fs::read_to_string(&path) {\n        Ok(text) => println!(\"{}\", report(&text)),\n        Err(e) => {\n            eprintln!(\"无法读取 {path}：{e}\");\n            std::process::exit(1);\n        }\n    }\n}","out":"共 15 分钟，无效 1 行","error":false},{"name":"文件不存在","why":"读取文件失败，进入 Err 分支。程序打印路径和系统原因，退出码为 1，没有把缺文件当成学习了 0 分钟。","code":"use std::{env, fs};\n\nfn report(text: &str) -> String {\n    let mut total = 0_u64;\n    let mut bad = 0;\n    for line in text.lines() {\n        let line = line.trim();\n        if line.is_empty() {\n            continue;\n        }\n        match line.parse::\u003cu32>() {\n            Ok(m) => total += u64::from(m),\n            Err(_) => bad += 1,\n        }\n    }\n    format!(\"共 {total} 分钟，无效 {bad} 行\")\n}\n\nfn main() {\n    let path = env::args()\n        .nth(1)\n        .unwrap_or_else(|| String::from(\"data/missing.txt\"));\n    match fs::read_to_string(&path) {\n        Ok(text) => println!(\"{}\", report(&text)),\n        Err(e) => {\n            eprintln!(\"无法读取 {path}：{e}\");\n            std::process::exit(1);\n        }\n    }\n}","out":"无法读取 data/missing.txt：No such file or directory (os error 2)","error":true}],"notes":[["第一步，拿到文件名","`std` 是标准库。env 负责程序参数，fs 负责文件。`env::args().nth(1)` 取第一个用户参数，因为第 0 个通常是程序名。没传时 `unwrap_or_else` 才调用后面的无参闭包，生成默认路径。"],["第二步，读到文字","`fs::read_to_string(&path)` 尝试把 UTF-8 文件读成 String。成功后借给 report，出错就用 `eprintln!` 把错误发到标准错误流，并用非零退出码告诉终端这次没成功。"],["第三步，只负责计算","report 不用知道文字来自哪个文件。lines() 按行遍历，trim 去空格，continue 跳过空行。每个合法数字用 `u64::from(m)` 转成更大的整数再累加，减少总数溢出的可能。"],["第四步，交付一句话","`format!` 和 println! 的占位符类似，它把结果交回为 String。这样测试就能直接比较报告内容。试着添加“达标天数”，从 19、20、21 三行开始验收。"]],"pit":"相对路径从你运行命令的目录算起。请在有 Cargo.toml 的目录执行 cargo run --example l15 -- data/short.txt。两个短横线之后的内容会交给你的程序。","quiz":[["输入依次为 10、空行、-2、0，结果是什么？",["8 分钟，无效 0 行","10 分钟，无效 1 行","10 分钟，无效 2 行"],1,"空行跳过，负数无效，0 有效。"],["为什么让 report 接收 &str？",["方便直接用几行文字测试","必须这样才能打印","借用会自动写入文件"],0,"计算和读文件分开，就能测试各种输入，不必为每次测试准备文件。"]],"fill":["遇到空行，跳过本轮继续处理下一行。","if line.is_empty() { ___; }","continue","break 会结束整个循环。"],"n":"15","hw":{"name":"毕业练习 · 升级周报","task":"传入多行文字，返回一个元组（总分钟数，达标天数，无效行数）。空行跳过。每个可解析成 u32 的数都计入总数，至少 20 算达标，其余非空且解析失败的行算无效。练习数据小于一万行。","hint":"先只写总数，再在 Ok 分支用 if 计达标天数，最后加上 Err 分支。分别用空文本和恰好 20 分钟测试。","solution":"let mut total = 0_u64;\nlet mut passed = 0;\nlet mut bad = 0;\nfor line in text.lines() {\n    let line = line.trim();\n    if line.is_empty() {\n        continue;\n    }\n    match line.parse::\u003cu32>() {\n        Ok(m) => {\n            total += u64::from(m);\n            if m >= 20 {\n                passed += 1;\n            }\n        }\n        Err(_) => bad += 1,\n    }\n}\n(total, passed, bad)"}}],"stages":["初识 Rust","控制程序","管理数据","组织与处理","独立实战"],"files":["20\n15\n\n30\noops\n25","5\n-3\n10"]};
+const {lessons,stages,files}=course;
+const $=s=>document.querySelector(s);
+const icons={
+ book:'M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21',
+ pen:'M12 20H21M4 15L16 3Q17 2 18 3L21 6Q22 7 21 8L9 20L3 21ZM14 5L19 10',
+ search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',
+ help:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M9 9A3 3 0 1 1 13.5 11.6Q12 12 12 14M12 17H12.01',
+ moon:'M21 14A9.5 9.5 0 0 1 10 3A9.5 9.5 0 1 0 21 14Z',
+ sun:'M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5',
+ menu:'M3 6H21M3 12H21M3 18H21',
+ clock:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14',
+ code:'M7 7L2 12L7 17M17 7L22 12L17 17M14 4L10 20',
+ copy:'M9 9H21V21H9ZM15 5V3H3V15H5',
+ term:'M4 6L10 12L4 18M12 18H20',
+ play:'M6 4L20 12L6 20Z',
+ right:'M4 12H20M14 6L20 12L14 18',
+ left:'M20 12H4M10 6L4 12L10 18',
+ check:'M5 12L10 17L20 6',
+ bulb:'M9 17C9 13 5 13 5 9A7 7 0 0 1 19 9C19 13 15 13 15 17ZM10 21H14',
+ flag:'M5 21V4Q9 2 13 4T21 4V15Q17 17 13 15T5 15'
+};
+function icon(k){return `<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`}
+function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function rich(s){return esc(s).split('`').map((p,i)=>i%2?'<code>'+p+'</code>':p).join('')}
+const storeKey='rust-room-v1';
+let state={},persistent=true;
+try{state=JSON.parse(localStorage.getItem(storeKey))||{}}catch{persistent=false}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{persistent=false}}
+state.done??={};state.answers??={};
+let current,mode,variant,step,lesson;
+function correct(n){return [0,1,2].filter(k=>state.answers[n+'-'+k]).length}
+function setTheme(){
+ document.documentElement.classList.toggle('night',!!state.dark);
+ $('#theme').innerHTML=icon(state.dark?'sun':'moon');
+}
+function side(){
+ const done=lessons.filter(l=>correct(l.n)===3).length;
+ $('#sidebar').innerHTML=`<div class="progressTitle"><strong>学习进度</strong><span>${done} / ${lessons.length} 课</span></div>
+ <progress max="${lessons.length}" value="${done}" aria-label="随堂题全部答对的课数"></progress>
+ ${persistent?'':'<small>当前浏览器无法保存进度</small>'}
+ ${stages.map((name,k)=>`<div class="stage">第${'一二三四五'[k]}阶段 · ${name}</div>
+ ${lessons.filter(l=>l.group===k).map(l=>`<a href="#lesson-${l.n}" class="lessonLink ${l===lesson&&mode==='course'?'selected':''}"><span class="num">${l.n}</span>${l.nav}${correct(l.n)===3?icon('check'):''}</a>`).join('')}`).join('')}
+ <p class="small">每课 3 题全对即计入进度。${persistent?'数据保存在当前浏览器。':''}</p>`;
+}
+function syntax(src){
+ return src.split('\n').map(line=>{
+   let s='',end=0;
+   for (const m of line.matchAll(/\/\/.*|"(?:\\.|[^"\\])*"|#\[.*?\]|\b(?:let|mut|pub|struct|fn|for|while|in|if|as|else|mod|match|use|impl|continue|return|true|false)\b|\b\d+(?:\.\d+)?(?:_\w+)?\b|\b[a-z_]\w*!?(?=\()|\b(?:[A-Z]\w*|[iuf]\d+|str|bool|usize)\b/g)){
+     const v=m[0];
+     const c=v.startsWith('//')?'comment':v.startsWith('"')?'str':/^\d/.test(v)?'number':line[m.index+v.length]==='('?'func':/^[A-Z]/.test(v)?'type':'kw';
+     s+=esc(line.slice(end,m.index))+`<b class="${c}">${esc(v)}</b>`;end=m.index+v.length;
+   }
+   return '<span class="line">'+s+esc(line.slice(end))+'</span>';
+ }).join('\n');
+}
+function copyButton(){return `<button class="copy" data-action="copy">${icon('copy')}复制</button>`}
+function editor(source,file){
+ return `<div class="editor"><div class="file">${icon('code')} ${file}${copyButton()}</div><pre tabindex="0">${syntax(source)}</pre></div>`;
+}
+function cmd(text){return `<div class="cmd"><pre>${esc(text)}</pre>${copyButton()}</div>`}
+function section(iconName,name,tag=''){return `<h2>${icon(iconName)}${name}${tag?'<small>'+tag+'</small>':''}</h2>`}
+function renderLab(){
+ const {cases,n}=lesson,d=cases[variant];
+ const wide=d.code.split('\n').length>10;
+ $('#lab').innerHTML=`<div class="choices">${cases.map((v,i)=>`<button data-action="case" data-i="${i}" aria-pressed="${i===variant}">${v.name}</button>`).join('')}</div>
+ ${n==='15'?`<div class="inputfile">${variant===2?'data/missing.txt 找不到文件':`data/${variant?'short':'week'}.txt　<code>${files[variant].split('\n').map(t=>t||'空行').join(' ↵ ')}</code>`}</div>`:''}
+ <div class="workspace ${wide?'wide':''}">${editor(d.code,'l'+n+'.rs'+(variant?' · 改写版':''))}
+ <div class="result"><div class="resultTitle">${icon('term')}${n==='14'?'测试结果':'运行结果'}<small>预编译演示</small></div>
+ <div id="out" aria-live="polite"><button class="primary" data-action="show">${icon('play')}查看结果</button><small>先猜一猜，再揭晓</small></div></div></div>
+ <div id="explain" aria-live="polite"></div>`;
+}
+function ownership(){
+ const clone=variant===2, moved=step>0&&!clone;
+ const sentences=[
+  '第 2 行创建一份 String。现在只有 a 管理这份笔记。',
+  clone?'第 3 行复制内容。b 负责副本，a 保留原件。':'第 3 行转交所有权。笔记仍然只有一份，现在由 b 管理。',
+  ['第 4 行读取 b，可以打印。','第 4 行又读取 a，可是 a 已经移出。编译器会在程序运行前发现冲突。','第 4 行可以分别读取 a 和 b。'][variant]
+ ];
+ return `<div class="ownership">
+ <div class="row"><strong>跟着代码看所有权</strong><span class="small">第 ${step+1} / 3 步</span></div>
+ <div class="memory">
+ <div class="${moved?'gone':'live'}"><b>a</b> ${moved?'已移出':icon('right')+' 笔记 ①'}</div>
+ <div class="${step?'live':'gone'}"><b>b</b> ${step?icon('right')+' 笔记 '+(clone?'②':'①'):'尚未创建'}</div>
+ </div>
+ <div class="row"><span>${sentences[step]}</span><button class="secondary" data-action="step">${step===2?'从头看':'下一步'} ${icon('right')}</button></div></div>`;
+}
+function trace(){
+ const {n,cases}=lesson, d=cases[variant];
+ let data=[];
+ if(d.values){
+   const before=d.values.slice(0,step).reduce((s,v)=>s+v,0);
+   return `<div class="trace"><strong>第 ${step+1} 轮</strong>${d.values.map((m,i)=>`<span class="cell ${step===i?'focus':''}">${m}</span>`).join('')}<span>${before} + ${d.values[step]} = ${before+d.values[step]}</span><button class="secondary" data-action="step">${step===d.values.length-1?'从头看':'下一轮'} ${icon('right')}</button></div>`;
+ }
+ if(n==='07'){
+   document.querySelectorAll('#lab .line').forEach((line,i)=>line.classList.toggle('point',i===step+1));
+   return ownership();
+ }
+ if(n==='08')data=[['note 持有','&note 只读','note 继续用'],['note 持有','&mut note 修改','note 已更新'],['a 还要读','b 想修改','借用冲突']][variant];
+ if(n==='09')return `<div class="trace">下标 → ${[10,20,30].map((v,i)=>`<span class="cell ${variant===0&&i<2||variant===1&&i>0?'focus':''}">[${i}]　${v}</span>`).join('')} ${variant===2?'[4] 不存在':'高亮的是借出的部分'}</div>`;
+ if(n==='13')data=['10, 20, 0, 30','20, 30',d.out];
+ if(n==='06')data=[variant===1?'4 轮':'2 轮','× 25',variant===2?'() 丢弃了值':d.out+' 分钟'];
+ if(n==='04')data=[['20 ≥ 20','true','达标'],['19 ≥ 20','false','继续加油'],['20 > 20','false','继续加油']][variant];
+ if(n==='12')data=[['" 25 "','Ok(25)','取出 25'],['"abc"','Err','提前返回'],['"-1"','Err','提前返回']][variant];
+ return data.length?`<div class="trace">${data.map(v=>'<span class="cell">'+esc(v)+'</span>').join(icon('right'))}</div>`:'';
+}
+function show(){
+ const d=lesson.cases[variant];
+ $('#out').innerHTML=`<pre class="${d.error?'error':''}">${esc(d.out)}</pre><button class="text" data-action="hide">收起结果</button>`;
+ $('#explain').innerHTML=`<div id="trace">${trace()}</div><div class="why">${icon('bulb')}<div>${d.why}</div></div>`;
+}
+function quiz(){
+ const {n,quiz,fill}=lesson;
+ const block=(k,q,body,why)=>{
+   const ok=!!state.answers[n+'-'+k];
+   return `<div class="question" id="q${k}"><h3>${k+1}. ${esc(q)}</h3>${body}
+   <div class="feedback" aria-live="polite">${ok?'✓ 已答对。'+esc(why):''}</div></div>`;
+ };
+ return `<section id="quiz">${section('pen','随堂小测',correct(n)+' / 3')}
+ ${quiz.map(([q,opts,a,why],k)=>block(k,q,opts.map((opt,j)=>`<button class="option ${state.answers[n+'-'+k]&&j===a?'right':''}" data-action="answer" data-q="${k}" data-i="${j}"><span>${'ABC'[j]}</span>${esc(opt)}</button>`).join(''),why)).join('')}
+ ${block(2,fill[0],`<form id="fill"><div class="blank"><code>${esc(fill[1]).replace('___',`<input aria-label="填入缺少的代码" autocomplete="off" autocapitalize="off" spellcheck="false" value="${state.answers[n+'-2']?fill[2]:''}">`)}</code><button class="secondary">检查答案</button></div></form><details><summary>给我一点提示</summary>${esc(fill[3])}</details>`,fill[1].replace('___',fill[2]))}
+ <div class="row"><span class="small" id="passed">${correct(n)===3?'本课 3 题全对，可以挑战本机练习了。':'答错了可以再试，答对 3 题自动记为学完。'}</span><button class="text" data-action="retry">重新做题</button></div></section>`;
+}
+function evaluate(k,val){
+ const {n,quiz,fill}=lesson,choice=k!==2;
+ const ok=choice?val===quiz[k][2]:val.trim()===fill[2];
+ const q=$('#q'+k),key=n+'-'+k;
+ if(choice){
+   q.querySelectorAll('.option').forEach((el,i)=>{el.className='option'+(val===i?(ok?' right':' wrong'):'')});
+ }
+ const feedback=q.querySelector('.feedback');
+ feedback.classList.toggle('error',!ok);
+ feedback.textContent=(ok?'✓ 答对了。':'再试一次。')+(choice?quiz[k][3]:ok?fill[1].replace('___',fill[2]):fill[3]);
+ if(ok)state.answers[key]=true;else delete state.answers[key];
+ save();side();
+ $('#quiz h2 small').textContent=correct(n)+' / 3';
+ $('#passed').textContent=correct(n)===3?'本课 3 题全对，可以挑战本机练习了。':'答错了可以再试，答对 3 题自动记为学完。';
+}
+const cd='cd "$HOME/Documents/GitHub/Learning-Rust-Shelley"';
+function setup(){
+ return `<ol><li>在 Mac 上按 ⌘ + 空格，搜“终端”，回车。复制下行到终端，按回车进入课程文件夹。文件夹移动过的话，输入 <code>cd </code>（含一个空格），再把文件夹拖进终端。</li></ol>${cmd(cd)}
+ <p>先原样运行本课示范，确认看到了和网页第一个版本一样的结果。</p>
+ ${cmd('cargo '+(lesson.n==='14'?'test':'run')+' --example l'+lesson.n)}
+ <p>l 是小写字母 L，表示示范。p 表示待完成的练习。打开 <code>examples</code> 文件夹，用代码编辑器打开练习文件。也能在终端用下面的命令打开文本编辑，保存时保持纯文本和 .rs 后缀。</p>${cmd('open -a TextEdit examples/p'+lesson.n+'.rs')}
+ <p>如果引号自动变弯，在「编辑 → 替换」里关掉智能引号。第一课只需要改箭头之间的文字，文件其他部分可以先跳过。</p>`;
+}
+function practice(){
+ const {hw,n}=lesson;
+ return `<section id="practice">${section('flag','本机练习')}
+ <div class="paper"><h3>${hw.name}</h3><p>${esc(hw.task)}</p>
+ <details ${n==='01'?'open':''}><summary>第一次用终端？跟着这几步做</summary>${setup()}</details>
+ <p>打开 <code>examples/p${n}.rs</code>，改好箭头之间的代码，按 ⌘ + S 保存。回到终端，依次执行下面两行。第一行看输出，第二行跑测试。</p>
+ ${cmd('cargo run --example p'+n+'\ncargo test --example p'+n)}
+ <p>看到 <code>1 passed</code> 就通过了。原始练习故意留有错误，若看到 <code>FAILED</code>，对照下面的提示再试。</p>
+ <details><summary>我卡住了，看看提示</summary><p>${esc(hw.hint)}</p></details>
+ <details><summary>对照参考写法</summary>${editor(hw.solution,'箭头之间的代码')}<p>完整文件在 <code>answers/p${n}.rs</code>。看完合上答案，试着自己再写一次。</p></details>
+ ${n==='15'?`<p>最后运行完整周报，换一份文件做对比。然后试着在 l15 里用自己的 stats 计算，把达标天数也打印出来。</p>${cmd('cargo run --example l15 -- data/short.txt')}
+`:''}
+ <label class="mark"><input type="checkbox" id="completed" ${state.done[n]?'checked':''}> 我已在本机通过这道练习</label></div></section>`;
+}
+function page(){
+ const l=lesson;
+ return `<div class="hero"><div><div class="meta"><b>第 ${l.n} 课</b> ${icon('clock')} 约 ${l.time} 分钟</div>
+ <h1>${l.title}</h1><p>${l.intro}</p></div>${$('#art').innerHTML}</div>
+ <section class="first">${section('code','动手试一试')}<p>${l.lead}</p><div id="lab"></div></section>
+ <section>${section('book','拆开来读')}<div class="notes">${l.notes.map(([h,p],i)=>`<div class="note"><span>${i+1}</span><div><h3>${h}</h3><p>${rich(p)}</p></div></div>`).join('')}</div>
+ <div class="tip">${icon('bulb')}<div><strong>容易踩的坑</strong><br>${esc(l.pit)}</div></div></section>
+ ${quiz()}${practice()}
+ <div class="pager">${current?`<a href="#lesson-${lessons[current-1].n}">${icon('left')} 上一课</a>`:'<a href="#guide">学习指南</a>'}
+ ${current<lessons.length-1?`<a class="primary" href="#lesson-${lessons[current+1].n}">下一课 · ${lessons[current+1].nav} ${icon('right')}</a>`:'<a class="primary" href="#exercises">回顾练习册 →</a>'}</div>`;
+}
+function exercises(){
+ return `<h1>练习册</h1><p>共 45 道随堂题，答对了 ${Object.keys(state.answers).length} 道。本机练习通过 ${lessons.filter(l=>state.done[l.n]).length} / 15 道，完成后请手动勾选。</p>
+ <div class="list">${lessons.map(l=>`<div class="entry"><strong>${l.n}　${l.hw.name}</strong><a href="#lesson-${l.n}-quiz">小测 ${correct(l.n)}/3</a><a href="#lesson-${l.n}-practice">${state.done[l.n]?'✓ 已完成':'本机练习'} →</a></div>`).join('')}</div>`;
+}
+const dictionary=[
+ ['命令','cargo run --example l01','运行第 1 课示范。示范以小写 L 开头，练习以 p 开头。'],
+ ['命令','cargo test --example p01','只验收第 1 题。改完保存后再跑一次。'],
+ ['命令','cargo check --example p01','检查能否编译，不运行程序。'],
+ ['命令','cargo new hello_rust','在课程目录以外新建项目。进入 hello_rust 后，编辑 src/main.rs，用 cargo run 运行。'],
+ ['命令','rustc --explain E0382','在终端查一个报错编号的完整说明。'],
+ ['语法','// 注释','从两个斜杠到行尾是留给人看的说明。'],
+ ['语法','let mut x: i32 = 1;','let 声明变量，mut 让它可更新，冒号后标类型。'],
+ ['语法','println!("{x}");','打印变量。列表等复杂值可用调试格式 {x:?}。'],
+ ['语法','fn twice(x: i32) -> i32 { x * 2 }','函数最后的表达式给出返回值，不带分号。'],
+ ['语法','for m in 1..=3 { println!("{m}"); }','范围包含 3。去掉等号则只取 1 和 2。'],
+ ['语法','if x > 0 { "正" } else { "非正" }','两条分支选择一个结果。'],
+ ['数据','String / &str','前者拥有可增长的文本，后者借用一段文本。字符用单引号，字符串用双引号。'],
+ ['数据','a / &a / &mut a / a.clone()','以 String 为例，传值移动、共享借用、可变借用、独立复制。'],
+ ['数据','Vec<T> / &[T]','拥有一组同类型元素的向量 / 借来的一段连续元素。T 代指元素类型。'],
+ ['数据','Option<T> → Some(x) / None','可能有值，或没有值。'],
+ ['数据','Result<T, E> → Ok(x) / Err(e)','可能成功，或失败并给出原因。'],
+ ['报错','could not find Cargo.toml','终端不在项目目录。按学习指南中的 cd 命令进入课程目录。'],
+ ['报错','E0308 · mismatched types','类型不符。对照 expected 和 found，检查数字类型、引用符号或末尾分号。'],
+ ['报错','E0384 · cannot assign twice','不可变变量再次赋值。需要更新时在 let 后加 mut。'],
+ ['报错','E0382 · use of moved value','值已移走。只读用 &，需要独立副本才用 clone。'],
+ ['报错','E0502 / E0499 · cannot borrow','借用重叠。找出第一个引用的最后使用处，把下一次修改放在它之后。'],
+ ['报错','FAILED · assertion failed','测试执行了，但行为不符合要求。检查失败位置，比较实际结果和期望值。']
+];
+function search(value=''){
+ const rows=dictionary.filter(row=>row.join(' ').toLowerCase().includes(value.trim().toLowerCase()));
+ $('#refs').innerHTML=rows.map(([type,s,p])=>`<div class="ref"><small>${type}</small><div><code>${esc(s)}</code><p>${p}</p></div></div>`).join('')||'<p>没找到。试试“借用”“命令”或“E0382”。</p>';
+}
+function guide(){
+ return `<h1>从零开始怎么学？</h1>
+ <p>每次学一课。课头时间供阅读和随堂题参考，本机练习可以单独留 10 到 20 分钟。所有权和借用值得多练一天。</p>
+ ${section('book','一课走四步')}
+ <ol><li>先猜输出，再点「查看结果」。换一个版本，找出改变的那一行。网页展示本机预先编译的样例，文件里的修改不会影响网页。</li>
+ <li>读「拆开来读」，合上页面，用自己的话解释一遍。</li>
+ <li>做 2 道选择题和 1 道填空。3 题都答对，这一课就计入左侧进度。</li>
+ <li>打开本机练习，改动箭头之间的几行。测试通过后手动勾选。下次先凭记忆重写昨天那几行。</li></ol>
+ ${section('flag','第一次打开终端')}${setup()}
+ <p>终端用来输入命令，Cargo 帮你调用编译器、运行程序、执行测试。Cargo.toml 记录项目名称和版本等信息。如果换了电脑，先用下列命令检查工具是否可用。</p>
+ ${cmd('rustc --version\ncargo --version')}
+ <p>如果显示 command not found，按 <a href="https://www.rust-lang.org/tools/install">Rust 安装说明</a> 配置后重开终端。</p>
+ ${section('bulb','怎么判断自己学会了？')}
+ <ul><li>第 1–6 课后，能独立写一个函数，算出一周总分钟数并判断是否达标。</li><li>第 7–9 课后，能说明函数参数何时用 String、&amp;str 和 &amp;mut String。</li><li>第 10–13 课后，能区分缺失和输入错误，并筛出达标的记录。</li><li>第 14–15 课后，给自己的文件生成学习周报，补上空输入、恰好达标和错误字符三种测试。</li></ul>
+ <p>下一步可以先学泛型和 trait，再深入生命周期与并发。按需查 <a href="https://doc.rust-lang.org/book/">The Rust Book</a>、<a href="https://doc.rust-lang.org/rust-by-example/">Rust by Example</a> 和 <a href="https://doc.rust-lang.org/cargo/commands/cargo-test.html">Cargo 测试手册</a>。本机也能用 <code>rustup doc --book</code> 打开已安装的书。</p>
+ <p>进度只保存在当前浏览器。清除本地数据、改用其他浏览器或移动网页文件，进度可能丢失。手写的代码单独保存在 examples 文件夹。</p>
+ <a href="#course" class="primary">回到第 ${lesson.n} 课 →</a>`;
+}
+function menu(open){
+ document.body.classList.toggle('open',open);$('.menu').setAttribute('aria-expanded',String(open));
+}
+function render(){
+ const [,id,anchor]=location.hash.match(/^#lesson-(\d\d)(?:-(quiz|practice))?$/)||[];
+ current=Math.max(0,lessons.findIndex(l=>l.n===(id||state.last)));
+ lesson=lessons[current];variant=step=0;
+ mode=['#guide','#exercises','#reference'].includes(location.hash)?location.hash.slice(1):'course';
+ if(mode==='course'){state.last=lesson.n;save()}
+ menu(false);
+ $('#topnav').innerHTML=[['course','book','课程学习'],['exercises','pen','练习册'],['reference','search','速查手册']].map(([key,ic,label])=>`<a href="#${key}" class="${mode===key?'active':''}">${icon(ic)}${label}</a>`).join('');
+ $('#guide').innerHTML=icon('help')+'学习指南';
+ side();
+ const m=$('#main');
+ m.className=mode;
+ m.innerHTML=mode==='course'?page():mode==='guide'?guide():mode==='exercises'?exercises():`<h1>速查手册</h1><input id="search" type="search" aria-label="搜索速查手册" placeholder="查语法、命令或错误编号，例如 E0382"><div id="refs"></div>`;
+ if(mode==='reference')search();
+ if(mode==='course')renderLab();
+ document.title=$('h1').textContent+' · Rust 自习室';
+ window.scrollTo(0,0);
+ if(anchor)$('#'+anchor).scrollIntoView();
+ const selected=$('.lessonLink.selected');
+ if(selected){
+   const pane=$('aside'), y=selected.offsetTop;
+   if(y<pane.scrollTop||y+64>pane.scrollTop+pane.clientHeight)pane.scrollTop=y-pane.clientHeight/2;
+ }
+}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('a')) menu(false);
+ const b=e.target.closest('[data-action]');if(!b)return;
+ const i=Number(b.dataset.i);
+ switch(b.dataset.action){
+ case 'menu':menu(!document.body.classList.contains('open'));break;
+ case 'theme':state.dark=!state.dark;setTheme();save();break;
+ case 'case':variant=i;step=0;renderLab();$('.choices [aria-pressed="true"]').focus({preventScroll:true});break;
+ case 'show':show();break;
+ case 'hide':step=0;renderLab();break;
+ case 'step':step=(step+1)%(lesson.cases[variant].values?.length||3);$('#trace').innerHTML=trace();break;
+ case 'answer':evaluate(Number(b.dataset.q),i);break;
+ case 'retry':
+   for(let j=0;j<3;j++)delete state.answers[lesson.n+'-'+j];
+   save();side();$('#quiz').outerHTML=quiz();$('#quiz').scrollIntoView();break;
+ case 'copy':{
+   const pre=b.closest('.editor,.cmd').querySelector('pre'),source=pre.textContent;
+   try{await navigator.clipboard.writeText(source);b.textContent='已复制'}
+   catch{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='请按 ⌘C'}
+   setTimeout(()=>b.innerHTML=icon('copy')+'复制',1900);break;
+ }
+ }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+document.addEventListener('input',e=>{if(e.target.id==='search')search(e.target.value)});
+document.addEventListener('change',e=>{if(e.target.id==='completed'){state.done[lesson.n]=e.target.checked;save()}});
+document.addEventListener('submit',e=>{if(e.target.id==='fill'){e.preventDefault();evaluate(2,$('#fill input').value)}});
+$('.menu').innerHTML=icon('menu');setTheme();render();
+window.addEventListener('hashchange',render);
+
+</script>
+</body></html>
